@@ -27,7 +27,7 @@ public class BattingStat {
     private Integer fours;
     private Integer sixes;
     private Integer ballsFaced;
-    private Boolean out;
+    private Boolean isOut;
     
     // Enriched fields
     private Double strikeRate;

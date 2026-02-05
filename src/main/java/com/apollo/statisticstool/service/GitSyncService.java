@@ -30,44 +30,16 @@ public class GitSyncService {
     @Value("${app.git.local-path}")
     private String localPath;
 
-    @Value("${app.sync.local-mode:false}")
-    private boolean localMode;
-
     @PostConstruct
     public void init() {
-        if (localMode && (localPath == null || localPath.equals("/app/data/repo"))) {
-            // If in local mode and path is default, try to use /app/daft as a more sensible default for local mode
-            File daftDir = new File("/app/daft");
-            if (daftDir.exists() && daftDir.isDirectory()) {
-                localPath = "/app/daft";
-                log.info("Local mode detected, switching default path to /app/daft because it exists");
-            } else {
-                // Check if ../daft exists (outside container structure but maybe for local testing)
-                File parentDaftDir = new File("../daft");
-                if (parentDaftDir.exists() && parentDaftDir.isDirectory()) {
-                    localPath = "../daft";
-                    log.info("Local mode detected, switching default path to ../daft because it exists");
-                }
-            }
-        }
         File localDir = new File(localPath);
         if (!localDir.exists()) {
             localDir.mkdirs();
         }
-        log.info("GitSyncService initialized. Local mode: {}, Effective path: {}", localMode, localPath);
+        log.info("GitSyncService initialized. Effective path: {}", localPath);
     }
 
     public void sync() throws IOException, GitAPIException {
-        if (localMode) {
-            log.info("Local mode enabled. Using directory: {}", localPath);
-            File localDir = new File(localPath);
-            if (!localDir.exists()) {
-                log.error("Local directory {} does not exist!", localPath);
-                throw new IOException("Local directory not found: " + localPath);
-            }
-            return;
-        }
-
         File localDir = new File(localPath);
         if (!isGitRepo(localDir)) {
             cloneRepo(localDir);
@@ -86,8 +58,6 @@ public class GitSyncService {
         if (localDir.exists()) {
             deleteDirectory(localDir);
         }
-//        File target = new File("src/main/resources/data/repo");
-//        target.getAbsoluteFile().mkdir();
 
         Git.cloneRepository()
                 .setURI(repoUrl)
@@ -122,7 +92,6 @@ public class GitSyncService {
     }
 
     public String getCurrentHead() throws IOException {
-        if (localMode) return "LOCAL";
         File localDir = new File(localPath);
         if (!isGitRepo(localDir)) return null;
 
@@ -134,7 +103,7 @@ public class GitSyncService {
 
     public List<String> getDiffFiles(String oldHash, String newHash) throws IOException, GitAPIException {
         List<String> changedFiles = new ArrayList<>();
-        if (localMode || oldHash == null || newHash == null || oldHash.equals(newHash)) {
+        if (oldHash == null || newHash == null || oldHash.equals(newHash)) {
             return changedFiles;
         }
 
@@ -166,8 +135,5 @@ public class GitSyncService {
                 return new CanonicalTreeParser(null, reader, treeId);
             }
         }
-    }
-    public boolean isLocalMode() {
-        return localMode;
     }
 }

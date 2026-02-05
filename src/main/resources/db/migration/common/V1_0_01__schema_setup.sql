@@ -31,7 +31,7 @@
 
 create table batting_stats
 (
-    id          BIGINT primary key,
+    id          BIGINT primary key AUTO_INCREMENT,
     balls_faced integer,
     batter      varchar(255),
     bowler      varchar(255),
@@ -43,7 +43,7 @@ create table batting_stats
     match_date  date,
     match_id    varchar(255),
     match_type  varchar(255),
-    `out`       boolean,
+    is_out      tinyint(1),
     score       integer,
     sixes       integer,
     strike_rate double precision,
@@ -52,7 +52,7 @@ create table batting_stats
 
 create table bowling_stats
 (
-    id   BIGINT primary key,
+    id   BIGINT primary key AUTO_INCREMENT,
     bowler      varchar(255),
     country     varchar(255),
     economy     double precision,
@@ -91,7 +91,7 @@ create table matches
 
 create table players
 (
-    id          BIGINT primary key,
+    id          BIGINT primary key AUTO_INCREMENT,
     birth_date  date,
     death_date  date,
     fast        boolean,
@@ -122,7 +122,7 @@ create table sync_checkpoints
 
 create table team_match_stats
 (
-    id                BIGINT primary key,
+    id                BIGINT primary key AUTO_INCREMENT,
     balls_bowled      integer,
     balls_faced       integer,
     country           varchar(255),

@@ -9,6 +9,8 @@ spring:
       baseline-on-migrate: true
   flyway:
     locations: classpath:db/migration/common
+  devtools:
+    restart.enabled: false
 
 app:
   git:
@@ -16,7 +18,6 @@ app:
     local-path: src/main/resources/data/repo
   sync:
     cron: 0 0 * * * *
-    local-mode: false
     filter:
       gender: men
       country: other_domestic

@@ -236,7 +236,7 @@ public class IngestionService {
                     stat.setFours(parseSafeInt(line[colMap.get("fours")]));
                     stat.setSixes(parseSafeInt(line[colMap.get("sixes")]));
                     stat.setBallsFaced(parseSafeInt(line[colMap.get("ballsfaced")]));
-                    stat.setOut(line[colMap.get("out")].equals("1"));
+                    stat.setIsOut(line[colMap.get("out")].equals("1"));
 
                     if (stat.getBallsFaced() != null && stat.getBallsFaced() > 0) {
                         stat.setStrikeRate((double) stat.getScore() / stat.getBallsFaced() * 100);

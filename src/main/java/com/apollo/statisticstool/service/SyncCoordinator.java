@@ -33,12 +33,9 @@ public class SyncCoordinator {
             String currentPath = gitSyncService.getLocalPath();
             String currentHead = gitSyncService.getCurrentHead();
 
-            Optional<SyncCheckpoint> checkpointOpt = checkpointRepository.findById(repoUrl);
+            Optional<SyncCheckpoint> checkpointOpt = checkpointRepository.findByRepositoryUrl(repoUrl);
 
-            if (gitSyncService.isLocalMode()) {
-                log.info("Local mode: performing full ingestion.");
-                ingestionService.ingestDirectory(currentPath);
-            } else if (checkpointOpt.isEmpty()) {
+            if (checkpointOpt.isEmpty()) {
                 log.info("No previous checkpoint found for {}. Performing initial full ingestion.", repoUrl);
                 ingestionService.ingestDirectory(currentPath);
             } else {
@@ -59,7 +56,7 @@ public class SyncCoordinator {
                 }
             }
 
-            if (currentHead != null && !gitSyncService.isLocalMode()) {
+            if (currentHead != null) {
                 SyncCheckpoint checkpoint = new SyncCheckpoint(repoUrl, currentHead);
                 checkpointRepository.save(checkpoint);
                 log.info("Checkpoint updated to {}", currentHead);
