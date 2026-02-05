@@ -9,3 +9,15 @@ spring:
       baseline-on-migrate: true
   flyway:
     locations: classpath:db/migration/common
+
+app:
+  git:
+    repo-url: https://github.com/nenya-alex/Nhl.git
+    local-path: src/main/resources/data/repo
+  sync:
+    cron: 0 0 * * * *
+    local-mode: false
+    filter:
+      gender: men
+      country: other_domestic
+      match-type: t20
